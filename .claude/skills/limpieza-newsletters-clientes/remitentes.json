@@ -96,6 +96,11 @@
       "cliente": "Incapto",
       "remitente": "hello@incapto.com",
       "plataforma": "hubspot"
+    },
+    {
+      "cliente": "10xDiez",
+      "remitente": "newsletter@emailmarketing.diezxdiez.es",
+      "plataforma": "icommkt"
     }
   ],
   "plataforma_conocida_falta_direccion": [
@@ -113,10 +118,6 @@
     },
     {
       "cliente": "Genuins",
-      "plataforma": "icommkt"
-    },
-    {
-      "cliente": "10xDiez",
       "plataforma": "icommkt"
     }
   ],

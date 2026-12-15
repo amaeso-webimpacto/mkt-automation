@@ -24,6 +24,8 @@ test("una dirección de la competencia nunca es también un cliente", () => {
   for (const { remitente } of competencia.remitentes) assert.ok(!clientes.has(remitente), remitente);
 });
 
-test("el tope por ejecución es un número positivo", () => {
-  assert.ok(Number.isInteger(competencia.tope_hilos_por_ejecucion) && competencia.tope_hilos_por_ejecucion > 0);
+test("la antigüedad mínima, si existe, tiene formato de días", () => {
+  for (const { antiguedad_minima } of competencia.remitentes) {
+    if (antiguedad_minima !== undefined) assert.match(antiguedad_minima, /^[1-9]\d*d$/);
+  }
 });

@@ -16,10 +16,6 @@ test("la antigüedad mínima deja siempre el día de hoy y un día de margen", (
   assert.ok(Number(coincidencia[1]) >= ANTIGUEDAD_MINIMA_EN_DIAS);
 });
 
-test("el tope por ejecución es un número positivo", () => {
-  assert.ok(Number.isInteger(lista.tope_hilos_por_ejecucion) && lista.tope_hilos_por_ejecucion > 0);
-});
-
 test("los prefijos no están vacíos, ni repetidos, ni con espacios en los extremos", () => {
   assert.ok(lista.prefijos.length > 0);
   for (const prefijo of lista.prefijos) assert.strictEqual(prefijo, prefijo.trim());

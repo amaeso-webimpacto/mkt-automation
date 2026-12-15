@@ -13,7 +13,7 @@ hooks:
 
 | Versión | Fecha | Creadora | Contacto |
 |---|---|---|---|
-| 1.6.3 | 27/11/2026 | Ana I. Maeso | amaeso@webimpacto.es |
+| 1.6.4 | 15/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
 
 La bandeja recibe cada día las campañas de todos los clientes, y cada una llega varias veces porque la cuenta está suscrita con distintos alias. El agente abre cada correo, hace un clic y lo manda a la **papelera** de Gmail (recuperable 30 días). Nunca borra de forma definitiva.
 
@@ -27,7 +27,7 @@ La bandeja recibe cada día las campañas de todos los clientes, y cada una lleg
 2. **Nunca correos que envíen personas.** Un hilo con una respuesta, un mensaje enviado por ti, un mensaje sin cabecera de baja de lista, con un remitente que no está en `remitentes.json`, con remitentes distintos entre sí o con más de 6 mensajes se queda en la bandeja entero.
 3. **Nunca enviar correo, de ninguna forma.** Prohibido usar `send_message`, `reply`, `forward`, `create_draft`, `update_draft` y `send_draft`, y no crear borradores. El único cambio que se hace en Gmail es `trash_thread`. El script de clic solo hace peticiones GET.
 4. **Nunca marcar como spam, etiquetar ni cancelar suscripciones.**
-5. **Nunca envíos de prueba.** Si el asunto contiene como palabra completa `TEST`, `PRUEBA`, `VISTA PREVIA` o `PREVIEW`, sin distinguir mayúsculas ni acentos, el correo no se toca (`asunto-de-test-interno`). Lo comprueba `verificar-plataforma.js` tras decodificar el asunto.
+5. **Nunca clic en envíos de prueba.** Si el asunto contiene como palabra completa `TEST`, `PRUEBA`, `VISTA PREVIA`, `PREVIEW` o `MARKETING EMAIL PREVIEW SEND`, sin distinguir mayúsculas ni acentos, a ese mensaje no se le hace clic (`asunto-de-test-interno`). Lo comprueba `verificar-plataforma.js` tras decodificar el asunto. Un hilo formado **solo** por envíos de prueba no se toca. Un hilo que mezcla una campaña real con su envío de prueba sí se manda a la papelera entero (ver el proceso, paso 4).
 6. **Solo Gmail.** No usar ningún otro conector (Klaviyo, Shopify, Asana, Drive...) ni leer, crear, cambiar o lanzar tareas programadas: sus herramientas no existen en las ejecuciones programadas. Del conector de Gmail solo se usan `search_threads`, `get_thread`, `get_message` y `trash_thread`.
 7. **La competencia no se abre.** Los correos de los remitentes de `competencia.json` solo se mandan a la papelera: no se descargan en bruto, no se hace clic, no se alta ni se registra nada, y del correo no se anota nada salvo el recuento.
 
@@ -37,7 +37,7 @@ Un hook de esta skill (`restringir-herramientas.js`) bloquea las llamadas MCP qu
 
 - `remitentes.json`: remitentes exactos autorizados y la plataforma que se espera de cada uno. Es la única fuente de verdad de qué se toca.
 - `procesar-correo.js`: por cada correo en bruto comprueba remitente y plataforma, elige un enlace de contenido, lo valida y hace clic. Usa `verificar-plataforma.js`, `mime.js`, `enlaces-newsletter.js` y `clic-newsletter.js`.
-- `informes-automaticos.json`: lista cerrada de prefijos de asunto de los informes que las tareas programadas se envían a la propia persona, antigüedad mínima y tope por ejecución. Es la única fuente de verdad de qué informes se tocan. Los asuntos nuevos que aparezcan se anotan en el resumen, pero no se mueven hasta que se añadan a la lista.
+- `informes-automaticos.json`: lista cerrada de prefijos de asunto de los informes que las tareas programadas se envían a la propia persona, antigüedad mínima. Sin tope por ejecución. Es la única fuente de verdad de qué informes se tocan. Los asuntos nuevos que aparezcan se anotan en el resumen, pero no se mueven hasta que se añadan a la lista.
 - `competencia.json`: remitentes de la competencia cuyos correos se mandan a la papelera sin abrirlos.
 - `asunto.js` y `codificacion.js`: decodifican el asunto y detectan los envíos de prueba.
 - `restringir-herramientas.js`: hook que bloquea herramientas fuera de las permitidas.
@@ -64,14 +64,14 @@ Cada parte de la skill (newsletters, informes de tareas programadas y competenci
 ## Proceso
 
 1. Leer `remitentes.json` (solo `confirmados`). Buscar con `search_threads`: `in:inbox from:(<remitente1> OR <remitente2> ...)`, `view: THREAD_VIEW_METADATA_ONLY` y `pageSize` de **12 hilos por tanda en real y 5 en prueba**.
-   **Los envíos de prueba se excluyen en la propia búsqueda**: añadir `-subject:"vista previa" -subject:test -subject:prueba -subject:preview` a la consulta. Sin eso, los mismos envíos de prueba (por ejemplo los «[Vista previa]» de Klaviyo) ocupan siempre los primeros resultados y las newsletters reales no se alcanzan nunca.
+   **La búsqueda no excluye asuntos de prueba**: hacerlo escondía campañas reales (por ejemplo, de Porronet). Los envíos de prueba se resuelven en la validación, no en la consulta.
    **Los hilos rechazados no cuentan para completar una tanda.** Si los primeros hilos se rechazan (asunto de prueba, conversación, remitentes distintos), se pide la página siguiente con `pageToken`, hasta un máximo de 3 páginas, para reunir los 12 hilos válidos. **Si la búsqueda no devuelve `nextPageToken`, se repite por grupos de remitentes** (una consulta por cada 3 o 4 remitentes de la lista) para que ningún cliente quede sin mirar: se han visto ejecuciones en las que XTI, Abbacino, HeyDude y Siux Pádel no aparecían en los 12 primeros resultados.
-   **Hilo con una campaña real y un envío de prueba**: Gmail agrupa a veces el envío de prueba de una campaña con la campaña real. El hilo se deja entero en la bandeja, porque el envío de prueba no se toca, y se cuenta en el resumen como `hilo-con-envio-de-prueba`.
-2. **El resultado de la búsqueda no es fiable para decidir.** Puede venir con pocos datos (sin etiquetas ni fechas) y con un `messageCount` que no coincide con el hilo real (se han visto hilos «de 1 mensaje» que tenían 4, y un hilo con un mensaje enviado por la propia persona). Por eso **todo hilo candidato se pide con `get_thread` y `messageFormat: METADATA_ONLY`** (sin cuerpos, unos 1 KB por mensaje) y se comprueban todos sus mensajes. **Un hilo con más de 6 mensajes se deja sin leer ni tocar.** El límite cubre el caso normal: la cuenta está suscrita con varios alias y cada campaña llega una vez por alias. El hilo solo sigue si **todos** sus mensajes tienen el mismo remitente exacto, ese remitente está en la lista y ninguno lleva la etiqueta `SENT`. Si hay remitentes distintos, aunque estén en la lista, o cualquier mensaje tuyo, el hilo se deja sin tocar. Cada mensaje recibe su propio clic.
+   **Hilo con una campaña real y un envío de prueba**: Gmail agrupa a veces el envío de prueba de una campaña con la campaña real. Si el remitente es de un cliente de la lista, el hilo se manda a la papelera entero y se cuenta como `hilo-con-envio-de-prueba-movido`. Solo se hace clic en los mensajes reales, nunca en los de prueba.
+2. **El resultado de la búsqueda no es fiable para decidir.** Puede venir con pocos datos (sin etiquetas ni fechas) y con un `messageCount` que no coincide con el hilo real (se han visto hilos «de 1 mensaje» que tenían 4, y un hilo con un mensaje enviado por la propia persona). Por eso **todo hilo candidato se pide con `get_thread` y `messageFormat: METADATA_ONLY`** (sin cuerpos, unos 1 KB por mensaje) y se comprueban todos sus mensajes. **Un hilo con más de 6 mensajes se deja sin leer ni tocar.** El límite cubre el caso normal: la cuenta está suscrita con varios alias y cada campaña llega una vez por alias. El hilo solo sigue si **todos** sus mensajes tienen el mismo remitente exacto, ese remitente está en la lista y ninguno lleva la etiqueta `SENT`. Un hilo con descarga de mensajes de prueba solo avanza si al menos uno es real (`ok: true`). Si hay remitentes distintos, aunque estén en la lista, o cualquier mensaje tuyo, el hilo se deja sin tocar. Cada mensaje recibe su propio clic.
    **Sin tope por ejecución en modo real.** Como no caben todos los correos de una vez, se trabaja por tandas: al terminar los pasos 1 a 5 con una tanda, se repiten con la siguiente hasta que no queden hilos candidatos o la ejecución no pueda continuar. Un hilo nunca se procesa a medias: o se validan todos sus mensajes y se mueve entero, o se queda entero. En modo prueba solo se hace una tanda, de 5 hilos y 15 mensajes como máximo.
 3. Descargar en una sola tanda, en paralelo, todos los mensajes de los hilos elegidos con `get_message` y `messageFormat: RAW`. La respuesta es muy grande y Gmail la guarda en un fichero: anotar solo su ruta. Si una respuesta llegara en línea, no tocar ese hilo.
-4. **Primero validar sin hacer clic**: lanzar **una sola orden** con todas las rutas, `node procesar-correo.js --solo-validar <ruta1> <ruta2> ...`. Devuelve una línea JSON por mensaje con `ok`, `hilo`, `cliente`, `plataforma` y, si falla, `motivo`. No muestra enlaces, solo el texto del botón y el host. Agrupar el resultado por hilo. **Solo en los hilos con todos los mensajes `ok: true`**, y en modo real, repetir la orden sin `--solo-validar` con las rutas de esos hilos para hacer los clics. Nunca se hace clic en un mensaje de un hilo que luego no se va a mover.
-5. **Papelera solo si todos los mensajes del hilo salieron `ok: true`**, y los ids devueltos coinciden con todos los mensajes del hilo, sin que falte ninguno. Si falta o falla alguno, el hilo se queda y se anota el motivo. Usar `trash_thread`. En modo prueba no se llama.
+4. **Primero validar sin hacer clic**: lanzar **una sola orden** con todas las rutas, `node procesar-correo.js --solo-validar <ruta1> <ruta2> ...`. Devuelve una línea JSON por mensaje con `ok`, `hilo`, `cliente`, `plataforma` y, si falla, `motivo`. No muestra enlaces, solo el texto del botón y el host. Agrupar el resultado por hilo. **Solo en los hilos cuyos mensajes son todos `ok: true` o `asunto-de-test-interno`, con al menos uno `ok: true`**, y en modo real, repetir la orden sin `--solo-validar` solo con las rutas de los mensajes `ok: true` de esos hilos para hacer los clics. Nunca se hace clic en un mensaje de un hilo que luego no se va a mover.
+5. **Papelera solo si todos los mensajes del hilo salieron `ok: true` o `asunto-de-test-interno`**, y los ids devueltos coinciden con todos los mensajes del hilo, sin que falte ninguno. Si falta o falla alguno por otro motivo, el hilo se queda y se anota el motivo. Usar `trash_thread`. En modo prueba no se llama.
 6. Al terminar, buscar remitentes nuevos: `search_threads` sobre `in:inbox category:promotions newer_than:2d` con `THREAD_VIEW_METADATA_ONLY` y `pageSize: 20`, y listar solo los **remitentes** que no están en `confirmados`, con recuento. No tocarlos: los decide la persona.
 
 ## Limpieza de informes de tareas programadas
@@ -83,14 +83,14 @@ Reglas (no negociables):
 1. Un hilo solo entra si tiene **un único mensaje**, enviado desde `propietario` y con `propietario` como único destinatario (sin copias ni `ccRecipients` o `bccRecipients`), y su asunto **empieza exactamente** por un prefijo de la lista. Se comprueba con `get_thread` y `messageFormat: METADATA_ONLY` antes de moverlo: el recuento de la búsqueda no es fiable y un hilo de informe puede incluir un reenvío a un compañero.
 2. **Antigüedad mínima de 2 días**: la búsqueda lleva `older_than:2d`. Nunca se toca un correo de hoy ni de las últimas 24 horas anteriores, de modo que queda un día de margen.
 3. Los asuntos de `no_entran` nunca se tocan. Tampoco un hilo con más de un mensaje, con terceros, ya en la papelera o en spam.
-4. Siempre papelera (`trash_thread`), nunca borrado definitivo. Tope: `tope_hilos_por_ejecucion` hilos por ejecución; lo que sobre queda para la siguiente.
+4. Siempre papelera (`trash_thread`), nunca borrado definitivo. Sin tope por ejecución: se trabaja por tandas de 50 hilos hasta que no queden.
 5. No se leen cuerpos: solo asunto, fecha, remitente y destinatarios.
 
 Proceso:
 
 1. Leer `informes-automaticos.json`.
 2. **Detectar asuntos nuevos, sin moverlos.** Las herramientas de tareas programadas no existen en las ejecuciones programadas, así que se detecta por Gmail: `from:me to:me newer_than:30d -in:trash -in:spam` excluyendo con `-subject` los prefijos de la lista y los de `no_entran`, con `view: THREAD_VIEW_MINIMAL`. Los asuntos que aparezcan se anotan en el resumen como «familias nuevas candidatas», con su parte fija de asunto (hasta el primer elemento variable: fecha, hora, corchete), para que la persona decida. **No se mueven** hasta que se añadan a `informes-automaticos.json`: un correo que la persona se manda a sí misma a mano también aparecería aquí.
-3. Por cada prefijo de la lista, una búsqueda: `from:me to:me older_than:2d -in:trash -in:spam subject:"<prefijo>"`, con `view: THREAD_VIEW_MINIMAL` y `pageSize: 50`. La búsqueda por asunto no es por prefijo: comprobar el prefijo exacto con el asunto devuelto. Pedir cada hilo candidato con `get_thread` y `messageFormat: METADATA_ONLY` y añadir solo los que cumplan la regla 1, hasta el tope.
+3. Por cada prefijo de la lista, una búsqueda: `from:me to:me older_than:2d -in:trash -in:spam subject:"<prefijo>"`, con `view: THREAD_VIEW_MINIMAL` y `pageSize: 50`. La búsqueda por asunto no es por prefijo: comprobar el prefijo exacto con el asunto devuelto. Pedir cada hilo candidato con `get_thread` y `messageFormat: METADATA_ONLY` y añadir solo los que cumplan la regla 1.
 4. En modo prueba, solo contar por prefijo. En modo real, `trash_thread` de cada hilo elegido.
 5. En modo real, comprobar con una búsqueda de control, `from:me to:me older_than:2d in:inbox subject:"<prefijo>"`, que los hilos movidos ya no están, y contar los que no se hayan movido.
 
@@ -102,14 +102,15 @@ Reglas (no negociables):
 
 1. **Nada de abrir, descargar ni hacer clic.** No se usa `get_message`, ni en bruto ni en ningún otro formato, no se pasa nada por `procesar-correo.js`, no se pulsa ningún enlace, no se da de alta ni de baja a nadie y no se anota nada del contenido del correo ni de su asunto.
 2. Un hilo solo entra si **todos** sus mensajes los envía un remitente exacto de `competencia.json` y ninguno lleva la etiqueta `SENT`. Un hilo con un mensaje de otro remitente o enviado por la propia persona se queda tal cual.
-3. Siempre papelera (`trash_thread`), nunca borrado definitivo. Tope: `tope_hilos_por_ejecucion` hilos por ejecución.
+3. Siempre papelera (`trash_thread`), nunca borrado definitivo. Sin tope por ejecución: se trabaja por tandas de 50 hilos hasta que no queden.
+4. Si la entrada de `competencia.json` lleva `antiguedad_minima`, se añade `older_than:<antigüedad>` a la búsqueda de ese remitente y solo entran hilos con esa antigüedad (Asana: más de 24 horas).
 
 Proceso:
 
-1. Leer `competencia.json`. Buscar con `search_threads`: `in:inbox from:(<remitente1> OR <remitente2> ...)`, con `view: THREAD_VIEW_IDS_ONLY` y `pageSize: 50`.
+1. Leer `competencia.json`. Buscar con `search_threads`: `in:inbox from:(<remitente1> OR <remitente2> ...)` (una consulta aparte para los remitentes con `antiguedad_minima`, con su `older_than`), con `view: THREAD_VIEW_IDS_ONLY` y `pageSize: 50`.
 2. Pedir cada hilo con `get_thread` y `messageFormat: METADATA_ONLY` (solo cabeceras) y comprobar la regla 2.
 3. En modo prueba, solo contar. En modo real, `trash_thread` de cada hilo elegido y una búsqueda de control que confirme que ya no quedan.
-4. Para añadir a la competencia: confirmar la dirección exacta con un correo recibido y añadirla a `competencia.json`. Una dirección no puede estar a la vez en `competencia.json` y en `remitentes.json`.
+5. Para añadir a la competencia: confirmar la dirección exacta con un correo recibido y añadirla a `competencia.json`. Una dirección no puede estar a la vez en `competencia.json` y en `remitentes.json`.
 
 ## Qué se cuenta
 

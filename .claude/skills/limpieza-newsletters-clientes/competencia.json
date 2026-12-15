@@ -1,8 +1,30 @@
 {
-  "descripcion": "Remitentes de la competencia. Sus correos se mandan a la papelera sin abrirlos: no se descargan en bruto, no se hace clic y no se registra nada de su contenido.",
-  "tope_hilos_por_ejecucion": 100,
+  "descripcion": "Remitentes cuyos correos se mandan a la papelera sin abrirlos: no se descargan en bruto, no se hace clic y no se registra nada de su contenido. Si una entrada lleva antiguedad_minima, solo entran los hilos con al menos esa antigüedad.",
   "remitentes": [
-    { "nombre": "Mascaró", "remitente": "info@mascaro.com" },
-    { "nombre": "Mascaró", "remitente": "noreply@mascaro.com" }
+    {
+      "nombre": "Mascaró",
+      "remitente": "info@mascaro.com"
+    },
+    {
+      "nombre": "Mascaró",
+      "remitente": "noreply@mascaro.com"
+    },
+    {
+      "nombre": "Mascaró",
+      "remitente": "news@mascaro.com"
+    },
+    {
+      "nombre": "Pinterest",
+      "remitente": "recommendations@discover.pinterest.com"
+    },
+    {
+      "nombre": "Pinterest",
+      "remitente": "recommendations@explore.pinterest.com"
+    },
+    {
+      "nombre": "Asana",
+      "remitente": "no-reply@asana.com",
+      "antiguedad_minima": "1d"
+    }
   ]
 }
