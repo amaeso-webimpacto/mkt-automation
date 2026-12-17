@@ -117,6 +117,9 @@
     const updateBtn = row.querySelector('[data-action="update"]');
     updateBtn.dataset.id = panel.id;
     updateBtn.setAttribute("aria-label", `Petición de actualización de ${panel.cliente}`);
+    const highlightsBtn = row.querySelector('[data-action="highlights"]');
+    highlightsBtn.dataset.id = panel.id;
+    highlightsBtn.setAttribute("aria-label", `Petición de highlights del mes de ${panel.cliente}`);
     const removeBtn = row.querySelector('[data-action="remove"]');
     removeBtn.dataset.id = panel.id;
     removeBtn.hidden = !state.canWrite;
@@ -221,14 +224,24 @@
   }
 
   // Manejadores
-  function handleUpdateClick(panel) {
+  function readValidMonth() {
     const month = el.month.value;
-    if (!P.isValidMonth(month, new Date())) {
-      setStatus("Elige un mes válido que no sea futuro en «Mes a actualizar».");
-      el.month.focus();
-      return;
-    }
+    if (P.isValidMonth(month, new Date())) return month;
+    setStatus("Elige un mes válido que no sea futuro en «Mes a actualizar».");
+    el.month.focus();
+    return null;
+  }
+
+  function handleUpdateClick(panel) {
+    const month = readValidMonth();
+    if (!month) return;
     openPromptDialog(`Actualizar ${panel.cliente} · ${formatMonth(month)}`, P.buildUpdatePrompt(panel, month, state.hubUrl));
+  }
+
+  function handleHighlightsClick(panel) {
+    const month = readValidMonth();
+    if (!month) return;
+    openPromptDialog(`Highlights de ${panel.cliente} · ${formatMonth(month)}`, P.buildHighlightsPrompt(panel, month));
   }
 
   function handleCreate(event) {
@@ -276,6 +289,7 @@
     const panel = btn && state.paneles.find((p) => p.id === btn.dataset.id);
     if (!panel) return;
     if (btn.dataset.action === "update") handleUpdateClick(panel);
+    if (btn.dataset.action === "highlights") handleHighlightsClick(panel);
     if (btn.dataset.action === "remove") handleRemove(panel);
     if (btn.dataset.action === "done") handleDone(panel, btn.dataset.key);
   }
