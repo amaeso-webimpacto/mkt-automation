@@ -1362,5 +1362,17 @@
     applyWriteAccess();
   }
 
+  /** Contexto de solo lectura para los botones de acciones y los highlights. */
+  function getContext() {
+    const cfg = state.config || {};
+    return {
+      months: state.months.slice(), config: cfg, findMonth, summarize: monthSummary,
+      flowIds: flowIds(), flowName, platform: plat(), client: cfg.cliente || $("client-name").textContent,
+      fmt: { eur: fEur, pct: fPct, int: fInt },
+      isStatic: !!state.static
+    };
+  }
+  window.PanelEmail = Object.freeze({ getContext });
+
   init();
 })();

@@ -68,6 +68,7 @@ Para cada cliente confirmado:
    - `connectors`: solo `[<conector de la plataforma>, "Shopify", "Gmail"]` (en iCommkt, añadir también el conector de Google Drive para leer el export de su `carpetaExports`), con los nombres exactos de la persona. Nunca conectores de otros clientes.
    - `initiation: "human_request"`.
 3. Guardar el `id` y la `next_run_at` que devuelve.
+4. Escribir el `id` (empieza por `trig_`) en el campo `tareaProgramadaId` de `config/cliente` del panel con `ArtifactData update`, para que el botón «Actualizar panel» lance esta tarea. No es un secreto.
 
 Si el resultado avisa de que la tarea no guarda conectores, decirlo tal cual con el remedio que indique; no darla por creada sin más.
 
