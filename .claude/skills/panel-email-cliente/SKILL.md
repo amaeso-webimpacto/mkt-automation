@@ -1,13 +1,13 @@
 ---
 name: panel-email-cliente
-description: Actualiza cada mes, crea si aún no existe, o exporta en HTML estático el panel de email marketing de un cliente (Klaviyo, iCommkt, Connectif o HubSpot, siempre con tienda Shopify), y pasa el contexto del mes al análisis. Úsala cuando se pida actualizar, crear o revisar el panel o dashboard de email de un cliente, incorporar el contexto del mes, o la versión para Google Sites, aunque no se nombre la skill.
+description: Actualiza cada mes, crea si aún no existe, o exporta en HTML estático el panel de email marketing de un cliente (Klaviyo, iCommkt, Connectif o HubSpot, siempre con tienda Shopify), y pasa el contexto del mes al análisis. Úsala cuando se pida actualizar, crear o revisar el panel o dashboard de email de un cliente, incorporar el contexto del mes, preparar el correo de highlights del mes, o la versión para Google Sites, aunque no se nombre la skill.
 ---
 
 # Panel de email marketing por cliente
 
 | Versión | Fecha | Creadora | Contacto |
 |---|---|---|---|
-| 1.6.0 | 12/11/2026 | Ana I. Maeso | amaeso@webimpacto.es |
+| 1.7.0 | 17/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
 
 Cada cliente tiene un artefacto llamado **«Panel Email <Cliente>»** con la línea gráfica de la sociedad que factura. Hoy solo existe la plantilla de **D2C eCommerce**: si el cliente factura con Webimpacto u otra sociedad, avisar y no continuar sin su plantilla. Los datos viven en la base de datos del artefacto (`db`); el diseño es el mismo para todos y está en `plantilla/` dentro de esta skill.
 
@@ -24,7 +24,7 @@ Cada cliente tiene un artefacto llamado **«Panel Email <Cliente>»** con la lí
 
 Lo normal, una vez creados los paneles, es actualizar.
 
-**Actualización automática:** la skill `programar-panel-email` crea la tarea programada mensual de uno o varios clientes (una tarea por cliente) con el texto de su `plantilla-tarea.md`. Si cambia el modo B o los datos manuales, revisar también esa plantilla.
+**Actualización automática:** la skill `programar-panel-email` crea la tarea programada mensual de uno o varios clientes (una tarea por cliente) con el texto de su `plantilla-tarea.md`. Si cambia el modo B o los datos manuales, revisar también esa plantilla. Esa tarea **no** genera los highlights (modo E): se piden aparte cuando el panel está completo.
 
 **Listado «Paneles Email»** (https://claude.ai/artifact/Tstgau5tAfbTJ3Fauz7cQc): reúne el enlace de cada panel, un aviso por cliente con los datos que hay que meter a mano y peticiones listas para copiar (actualizar un mes o crear un panel) que cada persona pega en su propia conversación con esta skill. El código está en `dashboards/hub/` del repositorio.
 
@@ -93,6 +93,24 @@ El equipo escribe el contexto, el análisis del mes y el marco estratégico en �
 2. `node plantilla/build-static.js "<Nombre>" <out_dir> "Panel-Email-<Cliente>-<AAAA-MM>.html"`.
 3. Entregar el fichero. Se pega en Google Sites con «Insertar» → «Insertar código». Es una foto fija de ese momento, sin edición; los datos van dentro del código, así que solo para Sites privados.
 
+## Modo E · Highlights del mes por email
+
+Correo con los highlights de un mes cerrado, con la estructura del informe semanal D2C: cabecera, titular, cifras clave frente al mes anterior, secciones numeradas y próximos pasos. Se pide **aparte** de la actualización (desde el listado «Paneles Email»): la tarea programada no lo genera, porque la venta neta es siempre dato manual y el panel no está completo hasta que el equipo la mete.
+
+1. **Comprobar que el panel está completo.** Leer `months/<mes>` y `config/cliente`. Está completo si el mes tiene campañas, `bbdd` sin `null`, `shopify.rev` y `shopify.ventaNeta` rellenos y `analisis.resumen` escrito, y si en la fila del listado `paneles/<id>` no queda en `pendientesManual` ningún dato de ese mes (si no hay fila, vale con lo anterior). Si falta algo, **no generar nada**: listar lo que falta y pedir que se meta en «Editar datos». Solo se sigue con datos incompletos si quien lo pide lo confirma, y entonces el correo dice qué cifras no constan.
+2. **Solo datos del panel.** Los highlights salen de `months/<mes>`, del mes anterior y del mismo mes del año anterior si existe, y de `config/cliente`. No se llama a la plataforma de email ni a Shopify.
+3. **Contenido**, en este orden:
+   - Cabecera: «D2C eCommerce · Highlights del mes», «<Cliente> · <Mes Año>» y una línea con la comparación («frente a <mes anterior>»).
+   - Titular: un párrafo con la conclusión del mes y 2-3 cifras en negrita (`analisis.resumen` como base, acortado).
+   - Cifras clave, cada una con ▲/▼ y variación frente al mes anterior: ingresos del canal email (Shopify), % sobre la venta neta, campañas B2C enviadas, open rate, CTR, tasa de baja y BBDD enviamos. Sin B2B.
+   - **1. Campañas:** las tres mejores por ingresos con asunto, fecha, destinatarios, OR, CTR y revenue.
+   - **2. Flujos:** los tres con más ingresos y los que han cambiado de estado.
+   - **3. Qué funcionó / qué corregir:** de `analisis.funciono` y `analisis.corregir`, 3 puntos como máximo cada uno.
+   - **4. Próximos pasos:** de `analisis.acciones` y `analisis.propuestas`.
+4. **Voz y datos:** la del análisis (abajo). Sin datos personales de clientes finales y sin cifras de otro cliente. Si un dato es `null`, se escribe «sin dato», nunca 0.
+5. **HTML de correo** con la paleta D2C (`--navy`, `--azul`, `--texto`, `--verde`, `--rojo` de `plantilla/panel.css`), tablas para la maquetación, sin imágenes externas y con `alt` en las que haya. Los clientes de correo solo respetan estilos en línea, por eso es la única excepción a la norma de no usar CSS en línea. Texto en negro sobre blanco o blanco sobre navy, para cumplir el contraste AA; ▲ en verde y ▼ en rojo siempre acompañados del texto de la variación, nunca solo por color.
+6. **Entrega: borrador en Gmail, nunca envío.** `create_draft` con `htmlBody` y `body` (mismo contenido en texto plano), para quien lo pide salvo que indique otros destinatarios. Asunto: «<Cliente> · Highlights del mes (<Mes Año>)». Dar el enlace al borrador y avisar de que lo revisa y envía esa persona.
+
 ## Análisis: forma y voz
 
 - `resumen` (un párrafo), `funciono` y `corregir` (3-5 puntos con cifra y comparación con el mes o el año anterior), `acciones`, `propuestas` (`título | cuándo | descripción`, apoyadas en lo que ha funcionado en el histórico).
@@ -103,6 +121,7 @@ El equipo escribe el contexto, el análisis del mes y el marco estratégico en �
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 1.7.0 | 17/12/2026 | Modo E: highlights del mes por email (borrador en Gmail), solo con el panel completo y a petición desde el listado «Paneles Email». |
 | 1.6.0 | 12/11/2026 | Bloque «Rendimiento por mercado» en la pestaña Campañas (tabla y gráfica de OR y CTR por país), activado con `config.mercados`; campo `mercado` para corregir el mercado de una campaña. `config.pestanasOcultas` oculta pestañas a un cliente sin tocar la plantilla. Primer cliente: Tuc tuc. |
 | 1.5.0 | 10/11/2026 | Estado de cada flujo en la tabla de flujos, con aviso si un flujo con ingresos está en borrador. Bloque «Análisis por día y hora de envío» (campo `hour`). Desglose por marca opcional (`config.marcas` y campo `marca`). |
 | 1.4.0 | 10/11/2026 | Nuevo apartado «Facturación Klaviyo» en la pestaña General, solo en clientes Klaviyo: perfiles activos usados y emails enviados del periodo de facturación, con su porcentaje sobre el plan. Se guarda en `facturacion` de cada mes y se edita en «Editar datos». Las secciones de General se numeran solas. |

@@ -107,6 +107,22 @@
     ].join("\n");
   }
 
+  /** Petición del modo E: highlights del mes de un panel ya completo, como borrador de Gmail. */
+  function buildHighlightsPrompt(panel, month) {
+    return [
+      `Prepara los highlights del mes del panel de email de ${panel.cliente} con la skill panel-email-cliente (modo E, highlights del mes por email).`,
+      "",
+      `- Panel: ${panel.url}`,
+      `- Mes: ${month}`,
+      `- Plataforma: ${panel.plataforma}`,
+      `- Fila del listado: ${COLLECTION}/${panel.id}`,
+      "",
+      `Trabaja solo con datos de ${panel.cliente}: no leas ni uses datos de otros clientes.`,
+      "",
+      "Antes de redactar, comprueba que el panel del mes está completo. Si falta algún dato, no generes nada y dime qué falta. Deja el resultado como borrador en Gmail, sin enviarlo.",
+    ].join("\n");
+  }
+
   /** Petición del modo A: crear el panel de un cliente nuevo y añadirlo al listado. */
   function buildCreatePrompt(nuevo, hubUrl) {
     return [
@@ -129,7 +145,7 @@
     peticiones: Object.freeze({
       COLLECTION, PLATAFORMAS, SOCIEDADES, SOCIEDAD_CON_PLANTILLA, ARTIFACT_URL_RE, MONTH_RE,
       monthKey, previousMonth, isValidMonth, validatePanel, validateNuevoPanel, expectedManual,
-      buildUpdatePrompt, buildCreatePrompt,
+      buildUpdatePrompt, buildHighlightsPrompt, buildCreatePrompt,
     }),
   });
 })();
