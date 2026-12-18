@@ -95,13 +95,14 @@ Correo con los highlights de un mes cerrado, con la estructura del informe seman
 1. **Comprobar que el panel está completo.** Leer `months/<mes>` y `config/cliente`. Está completo si el mes tiene campañas, `bbdd` sin `null`, `shopify.rev` y `shopify.ventaNeta` rellenos y `analisis.resumen` escrito, y si en la fila del listado `paneles/<id>` no queda en `pendientesManual` ningún dato de ese mes (si no hay fila, vale con lo anterior). Si falta algo, **no generar nada**: listar lo que falta y pedir que se meta en «Editar datos». Solo se sigue con datos incompletos si quien lo pide lo confirma, y entonces el correo dice qué cifras no constan.
 2. **Solo datos del panel.** Los highlights salen de `months/<mes>`, del mes anterior y del mismo mes del año anterior si existe, y de `config/cliente`. No se llama a la plataforma de email ni a Shopify.
 3. **Contenido**, en este orden:
-   - Cabecera: «D2C eCommerce · Highlights del mes», «<Cliente> · <Mes Año>» y una línea con la comparación («frente a <mes anterior>»).
-   - Titular: un párrafo con la conclusión del mes y 2-3 cifras en negrita (`analisis.resumen` como base, acortado).
-   - Cifras clave, cada una con ▲/▼ y variación frente al mes anterior: ingresos del canal email (Shopify), % sobre la venta neta, campañas B2C enviadas, open rate, CTR, tasa de baja y BBDD enviamos. Sin B2B.
-   - **1. Campañas:** las tres mejores por ingresos con asunto, fecha, destinatarios, OR, CTR y revenue.
-   - **2. Flujos:** los tres con más ingresos y los que han cambiado de estado.
-   - **3. Qué funcionó / qué corregir:** de `analisis.funciono` y `analisis.corregir`, 3 puntos como máximo cada uno.
-   - **4. Próximos pasos:** de `analisis.acciones` y `analisis.propuestas`.
+   - Cabecera: línea pequeña «D2C ECOMMERCE · HIGHLIGHTS DEL MES», título grande en mayúsculas «<CLIENTE> · <MES AÑO>» en Arial negrita y una línea con la comparación («Comparado con <mes anterior> y el mismo mes del año anterior»).
+   - Titular: un párrafo con la conclusión del mes y la cifra principal con su variación.
+   - Cifras clave, cada una con ▲/▼ y variación frente al mes anterior y al año anterior: revenue de email, de campañas y de flujos, open rate, CTR y tasa de baja. Sin B2B.
+   - **1. Base de datos** (bloque destacado, cifra grande por campo): total, activos, suscritos y enviamos, con variación frente al mes anterior.
+   - **2. Campañas:** las tres mejores por ingresos con asunto, fecha, destinatarios, OR, CTR y revenue.
+   - **3. Flujos:** los tres con más ingresos.
+   - **4. Resumen del mes:** `analisis.resumen`, y en dos columnas «Lo que ha funcionado» (`analisis.funciono`) y «Mejoras» (`analisis.corregir`), 4 puntos como máximo cada una.
+   - **5. Próximos pasos:** de `analisis.propuestas`.
 4. **Voz y datos:** la del análisis (abajo). Sin datos personales de clientes finales y sin cifras de otro cliente. Si un dato es `null`, se escribe «sin dato», nunca 0.
 5. **HTML de correo** con la paleta D2C (`--navy`, `--azul`, `--texto`, `--verde`, `--rojo` de `plantilla/panel.css`), tablas para la maquetación, sin imágenes externas y con `alt` en las que haya. Los clientes de correo solo respetan estilos en línea, por eso es la única excepción a la norma de no usar CSS en línea. Texto en negro sobre blanco o blanco sobre navy, para cumplir el contraste AA; ▲ en verde y ▼ en rojo siempre acompañados del texto de la variación, nunca solo por color.
 6. **Entrega: borrador en Gmail, nunca envío.** `create_draft` con `htmlBody` y `body` (mismo contenido en texto plano), para quien lo pide salvo que indique otros destinatarios. Asunto: «<Cliente> · Highlights del mes (<Mes Año>)». Dar el enlace al borrador y avisar de que lo revisa y envía esa persona.

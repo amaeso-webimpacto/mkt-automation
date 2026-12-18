@@ -10,6 +10,7 @@
   const NO_DATA = "sin dato";
   const COLOR = { navy: "#011A4F", azul: "#0047A6", texto: "#1F1F1F", apagado: "#78828F", linea: "#DADFE5", fondo: "#F6F8F9", verde: "#34A853", rojo: "#EA4335", blanco: "#FFFFFF" };
   const FONT = "'Titillium Web','Segoe UI',Arial,sans-serif";
+  const FONT_ARIAL = "Arial,Helvetica,sans-serif";
   const FONT_TITLE = "'Josefin Sans','Trebuchet MS',Arial,sans-serif";
   const FLAT_THRESHOLD = 0.005;
 
@@ -103,6 +104,25 @@
       "</tbody></table>";
   }
 
+  const BBDD_FIELDS = [["total", "Total"], ["activos", "Activos"], ["suscritos", "Suscritos"], ["enviamos", "Enviamos"]];
+
+  /** Bloque destacado de base de datos: cifra grande por campo y su variación frente al mes anterior. */
+  function bbddHtml(ctx, key) {
+    const month = ctx.findMonth(key);
+    const idx = ctx.months.indexOf(month);
+    const cur = ctx.summarize(month).bbdd || {};
+    const prev = idx > 0 ? (ctx.summarize(ctx.months[idx - 1]).bbdd || {}) : {};
+    const cell = ([field, label]) => {
+      const v = variation(cur[field], prev[field], false);
+      return '<td width="25%" valign="top" bgcolor="' + COLOR.fondo + '" style="background:' + COLOR.fondo + ';padding:14px 10px;border-top:4px solid ' + COLOR.azul + ';text-align:center;">' +
+        '<p style="margin:0;font-family:' + FONT_ARIAL + ';font-size:11px;letter-spacing:1px;text-transform:uppercase;color:' + COLOR.apagado + ';">' + esc(label) + "</p>" +
+        '<p style="margin:6px 0 4px;font-family:' + FONT_ARIAL + ';font-size:26px;font-weight:700;line-height:1.1;color:' + COLOR.navy + ';">' + esc(isNum(cur[field]) ? ctx.fmt.int(cur[field]) : NO_DATA) + "</p>" +
+        '<p style="margin:0;font-size:12px;">' + changeCell(v) + "</p></td>";
+    };
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="border-collapse:separate;"><tr>' + BBDD_FIELDS.map(cell).join("") + "</tr></table>" +
+      '<p style="margin:6px 0 0;font-size:12px;color:' + COLOR.apagado + ';">Variación frente al mes anterior.' + (cur.enviamosCalculado ? " «Enviamos» es el total de la última campaña B2C del mes." : "") + "</p>";
+  }
+
   function section(number, title, inner) {
     return '<tr><td style="padding:24px 28px 0;"><h2 style="margin:0 0 10px;font-family:' + FONT_TITLE + ";font-size:18px;color:" + COLOR.navy + ';">' + number + ". " + esc(title) + "</h2>" + inner + "</td></tr>";
   }
@@ -135,12 +155,27 @@
     return ref ? base + " (" + ref[1].text + " " + ref[0] + ")." : base + ".";
   }
 
+  /** Línea bajo el título: con qué periodos se compara. */
+  function compareLine(ctx, key) {
+    const idx = ctx.months.indexOf(ctx.findMonth(key));
+    const refs = [];
+    if (idx > 0) refs.push("el mes anterior (" + monthName(ctx.months[idx - 1].key) + ")");
+    if (ctx.findMonth(prevYearKey(key))) refs.push("el mismo mes de " + (+key.slice(0, 4) - 1));
+    return refs.length ? "Comparado con " + refs.join(" y ") : "Primer mes con datos en el panel: sin comparación";
+  }
+
+  function bbddLines(ctx, key) {
+    const cur = ctx.summarize(ctx.findMonth(key)).bbdd || {};
+    return BBDD_FIELDS.map(([field, label]) => label + ": " + (isNum(cur[field]) ? ctx.fmt.int(cur[field]) : NO_DATA));
+  }
+
   function plainText(parts) {
     const lines = [parts.title, "", parts.headline, "", "CIFRAS CLAVE"];
     parts.rows.forEach((r) => lines.push("- " + r.label + ": " + r.value + " | vs mes ant.: " + (r.vsPrev ? r.vsPrev.text : "—") + " | vs año ant.: " + (r.vsYoy ? r.vsYoy.text : "—")));
+    lines.push("", "BASE DE DATOS", ...parts.bbdd.map((b) => "- " + b));
     lines.push("", "RESUMEN", parts.resumen);
     lines.push("", "LO QUE HA FUNCIONADO", ...parts.funciono.map((t) => "- " + t.replace(/\*\*/g, "")));
-    lines.push("", "LO QUE HAY QUE CORREGIR", ...parts.corregir.map((t) => "- " + t.replace(/\*\*/g, "")));
+    lines.push("", "MEJORAS", ...parts.corregir.map((t) => "- " + t.replace(/\*\*/g, "")));
     lines.push("", "PRÓXIMOS PASOS", ...parts.proximos.map((t) => "- " + t.replace(/\*\*/g, "")));
     return lines.join("\n");
   }
@@ -152,21 +187,26 @@
     const a = month.analisis || {};
     const parts = {
       title: ctx.client + " · Highlights del mes (" + capitalize(monthName(key)) + ")",
+      eyebrow: "D2C ECOMMERCE · HIGHLIGHTS DEL MES",
+      heading: (ctx.client + " · " + monthName(key)).toUpperCase(),
+      compare: compareLine(ctx, key),
+      bbdd: bbddLines(ctx, key),
       headline: headline(ctx, month, rows), rows,
       resumen: String(a.resumen || "").replace(/\*\*/g, ""),
       funciono: takeList(a.funciono), corregir: takeList(a.corregir), proximos: proposalLines(a.propuestas)
     };
     const cols = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td valign="top" width="50%" style="padding-right:8px;"><h3 style="margin:0 0 6px;font-size:14px;color:' + COLOR.verde + ';">Lo que ha funcionado</h3>' + bulletList(parts.funciono) +
-      '</td><td valign="top" width="50%" style="padding-left:8px;"><h3 style="margin:0 0 6px;font-size:14px;color:' + COLOR.rojo + ';">Lo que hay que corregir</h3>' + bulletList(parts.corregir) + "</td></tr></table>";
+      '</td><td valign="top" width="50%" style="padding-left:8px;"><h3 style="margin:0 0 6px;font-size:14px;color:' + COLOR.rojo + ';">Mejoras</h3>' + bulletList(parts.corregir) + "</td></tr></table>";
     const html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + COLOR.fondo + ';font-family:' + FONT + ';"><tr><td align="center" style="padding:16px;">' +
       '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:' + COLOR.blanco + ';border:1px solid ' + COLOR.linea + ';">' +
-      '<tr><td style="background:' + COLOR.navy + ';padding:22px 28px;"><p style="margin:0;font-size:12px;color:#C9D6EA;letter-spacing:1px;text-transform:uppercase;">' + esc(ctx.client) + '</p><h1 style="margin:4px 0 0;font-family:' + FONT_TITLE + ';font-size:24px;color:' + COLOR.blanco + ';">Highlights del mes · ' + esc(capitalize(monthName(key))) + "</h1></td></tr>" +
+      '<tr><td bgcolor="' + COLOR.navy + '" style="background:' + COLOR.navy + ';padding:28px;"><p style="margin:0;font-family:' + FONT_ARIAL + ';font-size:14px;letter-spacing:3px;color:#C9D6EA;">' + esc(parts.eyebrow) + '</p><h1 style="margin:10px 0 0;font-family:' + FONT_ARIAL + ';font-size:32px;line-height:1.15;font-weight:700;color:' + COLOR.blanco + ';">' + esc(parts.heading) + '</h1><p style="margin:12px 0 0;font-family:' + FONT_ARIAL + ';font-size:15px;line-height:1.5;color:#C9D6EA;">' + esc(parts.compare) + "</p></td></tr>" +
       '<tr><td style="padding:22px 28px 0;"><p style="margin:0;font-size:16px;line-height:1.5;color:' + COLOR.navy + ';font-weight:600;">' + esc(parts.headline) + "</p></td></tr>" +
       '<tr><td style="padding:18px 28px 0;">' + kpiTable(rows) + "</td></tr>" +
-      section("1", "Campañas más destacadas", campaignsHtml(ctx, month)) +
-      section("2", "Flujos más destacados", flowsHtml(ctx, month)) +
-      section("3", "Resumen del mes", '<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:' + COLOR.texto + ';">' + richInline(parts.resumen) + "</p>" + cols) +
-      section("4", "Próximos pasos", bulletList(parts.proximos)) +
+      section("1", "Base de datos", bbddHtml(ctx, key)) +
+      section("2", "Campañas más destacadas", campaignsHtml(ctx, month)) +
+      section("3", "Flujos más destacados", flowsHtml(ctx, month)) +
+      section("4", "Resumen del mes", '<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:' + COLOR.texto + ';">' + richInline(parts.resumen) + "</p>" + cols) +
+      section("5", "Próximos pasos", bulletList(parts.proximos)) +
       '<tr><td style="padding:24px 28px;"><p style="margin:0;font-size:12px;color:' + COLOR.apagado + ';">Campañas B2B excluidas. Datos del panel de email de ' + esc(ctx.client) + ".</p></td></tr>" +
       "</table></td></tr></table>";
     return { subject: parts.title, html, text: plainText(parts) };
