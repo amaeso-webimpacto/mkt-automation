@@ -12,12 +12,12 @@
     <h1>Cómo funcionan los paneles de email de cliente</h1>
     <div class="cabecera__barra" aria-hidden="true"></div>
     <p class="cabecera__entradilla">Cada cliente tiene un panel con sus campañas, flujos, base de datos y ventas del canal email. Claude lo crea y lo actualiza cada mes con la skill <strong>panel-email-cliente</strong>; el equipo revisa, mete los datos manuales y escribe el contexto. El hub <strong>Paneles Email</strong> reúne todos los paneles en una sola página.</p>
-    <p class="cabecera__meta">Skill panel-email-cliente v1.9.0 y programar-panel-email v1.1.0 · Guía de noviembre de 2026, actualizada el 12/11 y el 17/12 (highlights del mes)</p>
+    <p class="cabecera__meta">Skill panel-email-cliente v1.10.0 y programar-panel-email v1.1.0 · Guía de noviembre de 2026, actualizada el 12/11, el 17/12 (highlights del mes) y el 18/12 (botones en cada panel)</p>
   </header>
 
   <section class="seccion" aria-labelledby="novedades">
-    <h2 id="novedades">Novedades de la skill 1.9 en la práctica</h2>
-    <p class="seccion__sub">Lo que cambia al actualizar un panel, desde la versión 1.3.0 hasta la 1.9.0 (17/12/2026).</p>
+    <h2 id="novedades">Novedades de la skill 1.10 en la práctica</h2>
+    <p class="seccion__sub">Lo que cambia al actualizar un panel, desde la versión 1.3.0 hasta la 1.10.0 (18/12/2026).</p>
     <div class="tabla-wrap">
       <table>
         <caption>Cambios recientes y qué significan para el equipo</caption>
@@ -29,6 +29,7 @@
           <tr><th scope="row">Paneles con skill propia</th><td>En el hub no tienen botón «Petición de actualización»: muestran el nombre de su skill. El listado va agrupado por plataforma.</td><td>Hub</td></tr>
           <tr><th scope="row">Pestañas más completas</th><td>Estado de cada flujo y nota «Por qué», día y hora de envío, desglose por marca y por mercado (si el cliente los tiene), facturación del plan en Klaviyo y gráficos mensuales con todo el histórico. Los chips de variación comparan con el año anterior o, si no hay, con el mes o periodo anterior.</td><td>Todos los paneles</td></tr>
           <tr><th scope="row">Tarea programada</th><td>En iCommkt necesita los conectores de Shopify y de Google Drive. Si falta Shopify, se para y el correo llega con asunto «con incidencias».</td><td>Clientes iCommkt</td></tr>
+          <tr><th scope="row">Botones en cada panel</th><td>La cabecera del panel trae tres botones: «Actualizar panel» (lanza la tarea programada del cliente), «HTML plano» (te da la petición para pedir la versión estática) y «Generar email highlights» (vista previa del correo del mes, copiarlo para pegarlo en Gmail o crear el borrador). La versión estática no los lleva. Para estrenarlos hay que republicar el panel con la plantilla vigente (apartado 09).</td><td>Paneles republicados</td></tr>
           <tr><th scope="row">Highlights del mes por email (modo E)</th><td>Con el panel del mes completo, el botón «Petición de highlights» del hub prepara el correo del mes con la estructura del informe semanal D2C: titular, cifras clave frente al mes anterior, campañas, flujos y próximos pasos. Claude lo deja como <strong>borrador en tu Gmail</strong>: lo revisas y lo envías tú. Si falta algún dato, no genera nada y te dice qué falta. La tarea programada no lo genera.</td><td>Todos los clientes con panel</td></tr>
           <tr><th scope="row">Republicar los paneles</th><td>Un panel ya creado no estrena lo nuevo hasta que se republica con la plantilla vigente (apartado 09). Es lo que arregla la pestaña Campañas en paneles iCommkt sin revenue. Los datos no se tocan.</td><td>Quien mantiene los paneles</td></tr>
         </tbody>
@@ -114,13 +115,13 @@
     </ol>
     <p class="leyenda" aria-hidden="true"><span><i class="es-equipo"></i>Lo hace el equipo</span><span><i></i>Lo hace Claude</span></p>
     <div class="nota">
-      <p class="nota__titulo">Por qué no hay un botón «Actualizar» en cada panel</p>
+      <p class="nota__titulo">Los botones de cada panel</p>
       <ul class="lista">
-        <li><strong>Mes y momento correctos.</strong></li>
-        <li><strong>Un cliente por conversación.</strong></li>
-        <li><strong>Minimizar riesgos.</strong> Evitar sobrescrituras no controladas.</li>
+        <li><strong>Actualizar panel.</strong> Si el cliente tiene tarea programada, pide confirmación y la lanza: actualiza el mes anterior y envía el correo resumen. Si no la tiene, muestra la petición para pegarla en Claude. Los meses anteriores se siguen pidiendo desde el hub.</li>
+        <li><strong>HTML plano.</strong> Muestra la petición de la versión estática para pegarla en Claude.</li>
+        <li><strong>Generar email highlights.</strong> Eliges un mes cerrado y ves el correo. Puedes copiarlo con formato para pegarlo en un mensaje de Gmail, copiar su código HTML o crear el borrador directamente. Nunca se envía solo. Si el mes no está completo, dice qué falta.</li>
       </ul>
-      <p>Es una decisión táctica y práctica.</p>
+      <p>Un cliente por panel y una conversación por cliente se mantiene: cada panel solo actúa sobre sus propios datos.</p>
     </div>
     <div class="nota">
       <p class="nota__titulo">Antes de enseñárselo al cliente</p>
@@ -237,7 +238,7 @@
           <tr><th scope="row">A · Crear</th><td>Cliente nuevo. Claude confirma antes que es nuevo.</td><td>Usa «Crear panel nuevo» del hub. Si el cliente ya tiene un dashboard en Google Sites, pega también su código HTML en la conversación, junto a la petición: así Claude tiene bien el contexto de la marca.</td></tr>
           <tr><th scope="row">C · Contexto</th><td>Después de escribir el contexto del mes en el panel.</td><td>«Pasa el contexto de octubre al análisis de Cliente Ejemplo». El contexto se escribe antes en «Editar datos».</td></tr>
           <tr><th scope="row">D · HTML estático</th><td>Cuando el panel va a Google Sites.</td><td>«Hazme la versión para Google Sites del panel de Cliente Ejemplo».</td></tr>
-          <tr><th scope="row">E · Highlights</th><td>Cuando el panel del mes está completo, con la venta neta y lo pendiente ya metidos.</td><td>Usa «Petición de highlights» del hub, o pide «prepara los highlights de octubre de Cliente Ejemplo». Claude comprueba que no falta nada, usa solo los datos del panel y deja un borrador en Gmail; no lo envía.</td></tr>
+          <tr><th scope="row">E · Highlights</th><td>Cuando el panel del mes está completo, con la venta neta y lo pendiente ya metidos.</td><td>Usa «Generar email highlights» en el panel, «Petición de highlights» del hub, o pide «prepara los highlights de octubre de Cliente Ejemplo». Claude comprueba que no falta nada, usa solo los datos del panel y deja un borrador en Gmail; no lo envía.</td></tr>
         </tbody>
       </table>
     </div>
@@ -303,6 +304,8 @@
       <div><dt>plantilla/index.html</dt><dd>La estructura del panel con <code>{{CLIENTE}}</code> en lugar del nombre.</dd></div>
       <div><dt>plantilla/panel.css</dt><dd>Estilos con la línea gráfica de D2C eCommerce.</dd></div>
       <div><dt>plantilla/panel.js</dt><dd>Lee la base de datos, calcula KPIs, pinta gráficos y tablas y guarda lo editado.</dd></div>
+      <div><dt>plantilla/highlights.js</dt><dd>Comprueba si un mes está completo y construye el correo de highlights (asunto, HTML y texto plano) solo con datos del panel.</dd></div>
+      <div><dt>plantilla/acciones.js</dt><dd>Botones de la cabecera: ventana de highlights, copiar el correo, borrador en Gmail y lanzamiento de la tarea programada.</dd></div>
       <div><dt>plantilla/nuevo-cliente.js</dt><dd>Crea la carpeta de un cliente y su <code>index.html</code> con el nombre puesto. Con <code>--force</code> lo regenera desde la plantilla vigente.</dd></div>
       <div><dt>plantilla/build-static.js</dt><dd>Junta HTML, CSS, JS, logo y datos en el fichero para Google Sites.</dd></div>
     </dl>
@@ -321,7 +324,7 @@
 node plantilla/build-static.js "Cliente Ejemplo" carpeta-datos Panel-Email-Cliente-Ejemplo-2026-10.html</code></pre>
     <div class="nota">
       <p class="nota__titulo">Si cambias la plantilla</p>
-      <p>Haz el cambio en el repositorio, sube la versión en la tabla de <code>SKILL.md</code> y vuelve a publicar cada panel con su <code>index.html</code> regenerado (<code>--force</code>) y los nuevos <code>panel.css</code> y <code>panel.js</code>: un <code>index.html</code> antiguo con un <code>panel.js</code> nuevo deja secciones y campos sin pintar. Si cambian los datos manuales, actualiza también <code>MANUAL_POR_PLATAFORMA</code> en <code>dashboards/hub/hub-peticiones.js</code> y la <code>plantilla-tarea.md</code> de la skill de programación. Los datos no se tocan porque viven en la base de datos de cada panel. No edites un panel publicado a mano: el siguiente cambio de plantilla lo pisaría.</p>
+      <p>Haz el cambio en el repositorio, sube la versión en la tabla de <code>SKILL.md</code> y vuelve a publicar cada panel con su <code>index.html</code> regenerado (<code>--force</code>) y los nuevos <code>panel.css</code>, <code>panel.js</code>, <code>highlights.js</code> y <code>acciones.js</code>, declarando antes en el artefacto la capacidad de conectores (Gmail <code>create_draft</code> y Claude Code Remote <code>fire_trigger</code>): un <code>index.html</code> antiguo con un <code>panel.js</code> nuevo deja secciones y campos sin pintar. Si cambian los datos manuales, actualiza también <code>MANUAL_POR_PLATAFORMA</code> en <code>dashboards/hub/hub-peticiones.js</code> y la <code>plantilla-tarea.md</code> de la skill de programación. Los datos no se tocan porque viven en la base de datos de cada panel. No edites un panel publicado a mano: el siguiente cambio de plantilla lo pisaría.</p>
     </div>
   </section>
 
@@ -382,7 +385,7 @@ node plantilla/build-static.js "Cliente Ejemplo" carpeta-datos Panel-Email-Clien
   </section>
 
   <footer class="pie">
-    <p>Fuentes: panel-email-cliente/SKILL.md v1.9.0, plataformas/*.md, programar-panel-email/SKILL.md v1.1.0, plantilla del panel y dashboards/hub del repositorio mkt-automation (rama main, 17/12/2026).</p>
+    <p>Fuentes: panel-email-cliente/SKILL.md v1.10.0, plataformas/*.md, programar-panel-email/SKILL.md v1.1.0, plantilla del panel y dashboards/hub del repositorio mkt-automation (18/12/2026).</p>
     <p>Mantenimiento de la skill: Ana I. Maeso · amaeso@webimpacto.es</p>
   </footer>
 

@@ -7,7 +7,7 @@ description: Actualiza cada mes, crea si aún no existe, o exporta en HTML está
 
 | Versión | Fecha | Creadora | Contacto |
 |---|---|---|---|
-| 1.9.0 | 17/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
+| 1.10.0 | 17/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
 
 Cada cliente tiene un artefacto llamado **«Panel Email <Cliente>»** con la línea gráfica de la sociedad que factura. Hoy solo existe la plantilla de **D2C eCommerce**: si el cliente factura con Webimpacto u otra sociedad, avisar y no continuar sin su plantilla. Los datos viven en la base de datos del artefacto (`db`); el diseño es el mismo para todos y está en `plantilla/` dentro de esta skill.
 
@@ -63,10 +63,10 @@ Lo normal, una vez creados los paneles, es actualizar.
 
 Pedir solo lo que falte: nombre, sociedad que factura, plataforma, conector, y en clientes iCommkt la carpeta de Drive de sus exports (`carpetaExports`), desde qué mes cargar y, si existe, el panel o la hoja anterior para el histórico.
 
-**Al publicar un panel (nuevo o existente) usar siempre la plantilla vigente:** regenerar su `index.html` con `node plantilla/nuevo-cliente.js <slug> "<Nombre>" [carpeta] --force` y publicar ese fichero con `panel.css`, `panel.js` y `logo_d2c.png` de la misma plantilla. Si se publica un `index.html` antiguo con un `panel.js` nuevo, faltan partes del panel (secciones, columnas, campos de edición).
+**Al publicar un panel (nuevo o existente) usar siempre la plantilla vigente:** regenerar su `index.html` con `node plantilla/nuevo-cliente.js <slug> "<Nombre>" [carpeta] --force` y publicar ese fichero con `panel.css`, `panel.js`, `highlights.js`, `acciones.js` y `logo_d2c.png` de la misma plantilla. Si se publica un `index.html` antiguo con un `panel.js` nuevo, faltan partes del panel (secciones, columnas, campos de edición).
 
 1. Copiar la carpeta `plantilla/` de esta skill a la carpeta de trabajo (el `Artifact` solo publica ficheros de la carpeta de trabajo o del scratchpad) y ejecutar `node plantilla/nuevo-cliente.js <slug> "<Nombre>"`.
-2. Publicar: `Artifact` con `file_path` `<slug>/index.html`, `files` `{"panel.css": ..., "panel.js": ..., "logo_d2c.png": ...}` desde la copia de `plantilla/`, `capabilities: {db: {}, user: {}}`, `icon: "chart"`, y una `description` de una frase.
+2. Publicar: `Artifact` con `file_path` `<slug>/index.html`, `files` `{"panel.css": ..., "panel.js": ..., "highlights.js": ..., "acciones.js": ..., "logo_d2c.png": ...}` desde la copia de `plantilla/`, `capabilities: {db: {}, user: {}, mcp: {servers: [{server: "Gmail", tools: ["create_draft"]}, {server: "Claude Code Remote", tools: ["fire_trigger"]}]}}` (declararlas antes de publicar si el panel ya existe), `icon: "chart"`, y una `description` de una frase.
 3. Histórico: del panel anterior si lo hay (cuadrar sus cifras con la plataforma en uno o dos meses antes de cargarlo todo); si no, mes a mes desde la plataforma. Si las respuestas son grandes, delegar en un agente que escriba un JSON y devuelva solo el recuento.
 4. Cargar `config/cliente` (con `plataforma`, `conector` y `notaFuentes`) y los meses con `ArtifactData batch` (máximo 50 escrituras por lote).
 5. Redactar el análisis del último mes y comprobar con un `list` de `months` usando `as_level: "view"`.
@@ -106,6 +106,10 @@ Correo con los highlights de un mes cerrado, con la estructura del informe seman
 5. **HTML de correo** con la paleta D2C (`--navy`, `--azul`, `--texto`, `--verde`, `--rojo` de `plantilla/panel.css`), tablas para la maquetación, sin imágenes externas y con `alt` en las que haya. Los clientes de correo solo respetan estilos en línea, por eso es la única excepción a la norma de no usar CSS en línea. Texto en negro sobre blanco o blanco sobre navy, para cumplir el contraste AA; ▲ en verde y ▼ en rojo siempre acompañados del texto de la variación, nunca solo por color.
 6. **Entrega: borrador en Gmail, nunca envío.** `create_draft` con `htmlBody` y `body` (mismo contenido en texto plano), para quien lo pide salvo que indique otros destinatarios. Asunto: «<Cliente> · Highlights del mes (<Mes Año>)». Dar el enlace al borrador y avisar de que lo revisa y envía esa persona.
 
+### Botones en el panel
+
+Cada panel (no la versión estática) trae tres botones en la cabecera: **Actualizar panel** (lanza la tarea programada guardada en `config/cliente.tareaProgramadaId` con `fire_trigger`; si no hay tarea, muestra la petición del modo B para pegarla en un chat), **HTML plano** (muestra la petición del modo D para pegarla en un chat) y **Generar email highlights** (ventana con selector de mes, vista previa, «Copiar HTML» y «Crear borrador en Gmail»). El correo del botón lo monta el propio panel con la plantilla `highlights.js`, con la misma estructura que este modo pero sin la comprobación de `pendientesManual` del listado y sin redactar texto nuevo: usa `analisis` del mes. Nunca envía: solo crea el borrador. Si se pide por chat, se sigue este modo.
+
 ## Análisis: forma y voz
 
 - `resumen` (un párrafo), `funciono` y `corregir` (3-5 puntos con cifra y comparación con el mes o el año anterior), `acciones`, `propuestas` (`título | cuándo | descripción`, apoyadas en lo que ha funcionado en el histórico).
@@ -116,6 +120,7 @@ Correo con los highlights de un mes cerrado, con la estructura del informe seman
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 1.10.0 | 17/12/2026 | Botones en cada panel: actualizar (tarea programada), HTML plano (petición para el chat) y highlights con vista previa, copiar HTML y borrador en Gmail. Nuevos ficheros de plantilla `highlights.js` y `acciones.js`; los paneles necesitan la capacidad `mcp` y republicarse con la plantilla vigente. Incluye todo lo de la 1.9.0. |
 | 1.9.0 | 17/12/2026 | Modo E: highlights del mes por email (borrador en Gmail), solo con el panel completo y a petición desde el listado «Paneles Email». Incluye todo lo de la 1.8.1. |
 | 1.8.1 | 12/11/2026 | La pestaña Campañas ya no falla en campañas sin revenue (iCommkt): «€ por destinatario» muestra «—». Hay que republicar el `panel.js` de los paneles iCommkt ya creados. |
 | 1.8.0 | 12/11/2026 | Solo clientes iCommkt: carpeta de Drive de los exports de cada cliente (`config.carpetaExports`), que se usa si no se pega un enlace; se pide al crear el panel. La venta neta sigue siendo siempre dato manual. |

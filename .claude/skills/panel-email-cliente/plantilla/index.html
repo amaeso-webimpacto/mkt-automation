@@ -14,6 +14,13 @@
     </div>
     <h1 class="hero__title">Panel de email marketing</h1>
     <p class="hero__meta" data-js="hero-meta">Cargando datos…</p>
+    <!-- ACCIONES:INICIO -->
+    <div class="hero__actions" role="group" aria-label="Acciones del panel" data-js="acciones">
+      <button class="btn btn--hero" type="button" data-js-accion="actualizar">Actualizar panel</button>
+      <button class="btn btn--hero-ghost" type="button" data-js-accion="html-plano">HTML plano</button>
+      <button class="btn btn--hero-ghost" type="button" data-js-accion="highlights">Generar email highlights</button>
+    </div>
+    <!-- ACCIONES:FIN -->
   </div>
   <span class="hero__watermark" aria-hidden="true">D2C</span>
 </header>
@@ -404,4 +411,26 @@
   <p data-js="footer-sources">Fuentes: plataforma de email del cliente y Shopify (último clic no directo). Venta neta facilitada por el cliente. Campañas B2B y de mayoristas excluidas de todos los cálculos.</p>
 </footer>
 
+<script src="highlights.js"></script>
 <script src="panel.js"></script>
+
+<!-- ACCIONES:INICIO -->
+<dialog class="dialog" data-js="dialogo" aria-labelledby="dialogoTitulo">
+  <form method="dialog" class="dialog__head">
+    <h2 class="dialog__title" id="dialogoTitulo" data-js="dialogo-titulo"></h2>
+    <button class="btn btn--ghost" type="submit" data-js-accion="cerrar">Cerrar</button>
+  </form>
+  <div class="dialog__body">
+    <div class="dialog__controls" data-js="dialogo-controles" hidden>
+      <label class="label" for="highlightsMes">Mes</label>
+      <select id="highlightsMes" class="input" data-js="highlights-mes"></select>
+    </div>
+    <p class="dialog__msg" data-js="dialogo-mensaje" role="status"></p>
+    <iframe class="dialog__preview" title="Vista previa del correo" sandbox="" data-js="dialogo-preview" hidden></iframe>
+    <label class="label" for="dialogoTexto" data-js="dialogo-texto-label" hidden>Contenido</label>
+    <textarea id="dialogoTexto" class="input dialog__text" readonly rows="8" data-js="dialogo-texto" hidden></textarea>
+  </div>
+  <div class="dialog__foot" data-js="dialogo-pie"></div>
+</dialog>
+<script src="acciones.js"></script>
+<!-- ACCIONES:FIN -->

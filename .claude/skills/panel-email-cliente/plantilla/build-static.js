@@ -25,11 +25,13 @@ const logo = "data:image/png;base64," + fs.readFileSync(path.join(here, "logo_d2
 const css = fs.readFileSync(path.join(here, "panel.css"), "utf8");
 const js = fs.readFileSync(path.join(here, "panel.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 
-let body = fs.readFileSync(path.join(here, "index.html"), "utf8").split("{{CLIENTE}}").join(clientName);
+// La versión estática es de solo lectura: se quitan los botones de acciones, su diálogo y sus scripts.
+const withoutActions = (html) => html.replace(/<!-- ACCIONES:INICIO -->[\s\S]*?<!-- ACCIONES:FIN -->\s*/g, "").replace('<script src="highlights.js"></script>\n', "");
+let body = withoutActions(fs.readFileSync(path.join(here, "index.html"), "utf8")).split("{{CLIENTE}}").join(clientName);
 body = body.replace('<link rel="stylesheet" href="panel.css">', "<style>\n" + css + "\n</style>");
 body = body.replace('src="logo_d2c.png"', 'src="' + logo + '"');
 body = body.replace('<script src="panel.js"></script>', '<script type="application/json" id="panel-data">' + payload + "</script>\n<script>\n" + js + "\n</script>");
-for (const marker of ["panel.css", "logo_d2c.png", 'src="panel.js"']) {
+for (const marker of ["panel.css", "logo_d2c.png", 'src="panel.js"', "highlights.js", "acciones.js", "ACCIONES"]) {
   if (body.includes(marker)) { console.error("No se ha podido incrustar " + marker); process.exit(1); }
 }
 
