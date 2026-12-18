@@ -77,6 +77,14 @@
       .sort((a, b) => b.data.rev - a.data.rev).slice(0, TOP_FLOWS);
   }
 
+  /** Propuestas del análisis («título | cuándo | texto») como líneas «**título** (cuándo): texto». */
+  function proposalLines(list) {
+    return takeList(list).map((line) => {
+      const [title, when, text] = line.split("|").map((x) => x.trim());
+      return "**" + title + "**" + (when ? " (" + when + ")" : "") + (text ? ": " + text : "");
+    });
+  }
+
   const takeList = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).slice(0, MAX_LIST_ITEMS);
 
   /** Convierte **negrita** en <strong> sobre texto ya escapado. */
@@ -146,7 +154,7 @@
       title: ctx.client + " · Highlights del mes (" + capitalize(monthName(key)) + ")",
       headline: headline(ctx, month, rows), rows,
       resumen: String(a.resumen || "").replace(/\*\*/g, ""),
-      funciono: takeList(a.funciono), corregir: takeList(a.corregir), proximos: takeList(a.acciones)
+      funciono: takeList(a.funciono), corregir: takeList(a.corregir), proximos: proposalLines(a.propuestas)
     };
     const cols = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td valign="top" width="50%" style="padding-right:8px;"><h3 style="margin:0 0 6px;font-size:14px;color:' + COLOR.verde + ';">Lo que ha funcionado</h3>' + bulletList(parts.funciono) +
       '</td><td valign="top" width="50%" style="padding-left:8px;"><h3 style="margin:0 0 6px;font-size:14px;color:' + COLOR.rojo + ';">Lo que hay que corregir</h3>' + bulletList(parts.corregir) + "</td></tr></table>";
