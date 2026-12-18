@@ -91,6 +91,41 @@
     }
   }
 
+  /** Copia con formato mediante la selección del navegador: funciona aunque el portapapeles asíncrono esté bloqueado. */
+  function copyRichBySelection(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const holder = document.createElement("div");
+    holder.contentEditable = "true";
+    holder.className = "dialog__clipboard";
+    holder.append(...Array.from(doc.body.childNodes).map((n) => document.importNode(n, true)));
+    dialog().appendChild(holder);
+    const range = document.createRange();
+    range.selectNodeContents(holder);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const done = document.execCommand("copy");
+    selection.removeAllRanges();
+    holder.remove();
+    return done;
+  }
+
+  /** Copia el correo con formato, listo para pegar en el cuerpo de un mensaje de Gmail. */
+  async function copyRichMail(mail, button) {
+    const label = button.textContent;
+    let done = false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([mail.html], { type: "text/html" }), "text/plain": new Blob([mail.text], { type: "text/plain" }) })]);
+      done = true;
+    } catch (e) {
+      done = copyRichBySelection(mail.html);
+    }
+    if (!done) { copyText(mail.html, button); return; }
+    button.textContent = "Copiado: pégalo en Gmail";
+    setMessage("Correo copiado con su formato. En Gmail: Redactar, clic en el cuerpo y Ctrl+V (o Cmd+V).", false);
+    setTimeout(() => { button.textContent = label; }, COPIED_RESET_MS * 2);
+  }
+
   function showPrompt(title, intro, prompt) {
     openDialog(title, { text: true, message: intro });
     $("dialogo-texto").value = prompt;
@@ -154,7 +189,8 @@
     preview.hidden = false;
     preview.srcdoc = result.mail.html;
     setMessage("Asunto: " + result.mail.subject, false);
-    addFooterButton("Copiar HTML", (b) => copyText(result.mail.html, b), false);
+    addFooterButton("Copiar código HTML", (b) => copyText(result.mail.html, b), false);
+    addFooterButton("Copiar correo para pegar en Gmail", (b) => copyRichMail(result.mail, b), true);
     addFooterButton("Crear borrador en Gmail", async (b) => {
       b.disabled = true;
       try {
@@ -162,9 +198,9 @@
         setMessage("Borrador creado en Gmail. Revísalo y envíalo tú desde allí.", false);
       } catch (e) {
         b.disabled = false;
-        setMessage(errorMessage(e), true);
+        setMessage(errorMessage(e) + " Mientras tanto puedes usar «Copiar correo para pegar en Gmail».", true);
       }
-    }, true);
+    }, false);
   }
 
   function actionHighlights() {
