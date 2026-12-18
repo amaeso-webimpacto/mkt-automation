@@ -68,7 +68,7 @@ Pedir solo lo que falte: nombre, sociedad que factura, plataforma, conector, y e
 1. Copiar la carpeta `plantilla/` de esta skill a la carpeta de trabajo (el `Artifact` solo publica ficheros de la carpeta de trabajo o del scratchpad) y ejecutar `node plantilla/nuevo-cliente.js <slug> "<Nombre>"`.
 2. Publicar: `Artifact` con `file_path` `<slug>/index.html`, `files` `{"panel.css": ..., "panel.js": ..., "highlights.js": ..., "acciones.js": ..., "logo_d2c.png": ...}` desde la copia de `plantilla/`, `capabilities: {db: {}, user: {}, mcp: {servers: [{server: "Gmail", tools: ["create_draft"]}, {server: "Claude Code Remote", tools: ["fire_trigger"]}]}}` (declararlas antes de publicar si el panel ya existe), `icon: "chart"`, y una `description` de una frase.
 3. Histórico: del panel anterior si lo hay (cuadrar sus cifras con la plataforma en uno o dos meses antes de cargarlo todo); si no, mes a mes desde la plataforma. Si las respuestas son grandes, delegar en un agente que escriba un JSON y devuelva solo el recuento.
-4. Cargar `config/cliente` (con `plataforma`, `conector` y `notaFuentes`) y los meses con `ArtifactData batch` (máximo 50 escrituras por lote).
+4. Cargar `config/cliente` (con `plataforma`, `conector`, `notaFuentes` y `panelUrl`, el enlace del artefacto del panel: `https://claude.ai/artifact/...`, que usa el correo de highlights) y los meses con `ArtifactData batch` (máximo 50 escrituras por lote).
 5. Redactar el análisis del último mes y comprobar con un `list` de `months` usando `as_level: "view"`.
 6. Dar el enlace y recordar que es privado hasta que se comparta desde «Compartir».
 7. **Registrar el panel en el listado «Paneles Email»**: `ArtifactData set` de `paneles/<id del artefacto del panel>` con `cliente`, `plataforma`, `url`, `ultimaActualizacion` y `pendientesManual` como en el paso 8 del modo B.
@@ -103,6 +103,7 @@ Correo con los highlights de un mes cerrado, con la estructura del informe seman
    - **3. Flujos:** los tres con más ingresos.
    - **4. Resumen del mes:** `analisis.resumen`, y en dos columnas «Lo que ha funcionado» (`analisis.funciono`) y «Mejoras» (`analisis.corregir`), 4 puntos como máximo cada una.
    - **5. Próximos pasos:** de `analisis.propuestas`.
+   - Pie: botón «Ver el panel completo» con el enlace de `config/cliente.panelUrl` (si no consta, se omite).
 4. **Voz y datos:** la del análisis (abajo). Sin datos personales de clientes finales y sin cifras de otro cliente. Si un dato es `null`, se escribe «sin dato», nunca 0.
 5. **HTML de correo** con la paleta D2C (`--navy`, `--azul`, `--texto`, `--verde`, `--rojo` de `plantilla/panel.css`), tablas para la maquetación, sin imágenes externas y con `alt` en las que haya. Los clientes de correo solo respetan estilos en línea, por eso es la única excepción a la norma de no usar CSS en línea. Texto en negro sobre blanco o blanco sobre navy, para cumplir el contraste AA; ▲ en verde y ▼ en rojo siempre acompañados del texto de la variación, nunca solo por color.
 6. **Entrega: borrador en Gmail, nunca envío.** `create_draft` con `htmlBody` y `body` (mismo contenido en texto plano), para quien lo pide salvo que indique otros destinatarios. Asunto: «<Cliente> · Highlights del mes (<Mes Año>)». Dar el enlace al borrador y avisar de que lo revisa y envía esa persona.

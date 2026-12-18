@@ -1368,7 +1368,7 @@
     return {
       months: state.months.slice(), config: cfg, findMonth, summarize: monthSummary,
       flowIds: flowIds(), flowName, platform: plat(), client: cfg.cliente || $("client-name").textContent,
-      fmt: { eur: fEur, pct: fPct, int: fInt },
+      fmt: { eur: fEur, pct: fPct, int: fInt }, panelUrl: cfg.panelUrl || "",
       isStatic: !!state.static
     };
   }

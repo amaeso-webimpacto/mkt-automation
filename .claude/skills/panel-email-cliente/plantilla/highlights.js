@@ -13,6 +13,7 @@
   const FONT_ARIAL = "Arial,Helvetica,sans-serif";
   const FONT_TITLE = "'Josefin Sans','Trebuchet MS',Arial,sans-serif";
   const FLAT_THRESHOLD = 0.005;
+  const PANEL_URL_PREFIX = "https://claude.ai/artifact/";
 
   const isNum = (v) => typeof v === "number" && isFinite(v);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -169,6 +170,15 @@
     return BBDD_FIELDS.map(([field, label]) => label + ": " + (isNum(cur[field]) ? ctx.fmt.int(cur[field]) : NO_DATA));
   }
 
+  /** Enlace al panel solo si es una dirección de artefacto de claude.ai; si no, cadena vacía. */
+  const safePanelUrl = (url) => (typeof url === "string" && url.startsWith(PANEL_URL_PREFIX) && !/[\s"'<>]/.test(url) ? url : "");
+
+  function panelLinkHtml(url) {
+    if (!url) return "";
+    return '<tr><td style="padding:20px 28px 0;"><a href="' + esc(url) + '" style="display:inline-block;background:' + COLOR.azul + ';color:' + COLOR.blanco + ';font-family:' + FONT_ARIAL + ';font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:6px;">Ver el panel completo</a>' +
+      '<p style="margin:8px 0 0;font-size:12px;color:' + COLOR.apagado + ';">Campañas, flujos, base de datos y análisis de todos los meses: <a href="' + esc(url) + '" style="color:' + COLOR.azul + ';">' + esc(url) + "</a></p></td></tr>";
+  }
+
   function plainText(parts) {
     const lines = [parts.title, "", parts.headline, "", "CIFRAS CLAVE"];
     parts.rows.forEach((r) => lines.push("- " + r.label + ": " + r.value + " | vs mes ant.: " + (r.vsPrev ? r.vsPrev.text : "—") + " | vs año ant.: " + (r.vsYoy ? r.vsYoy.text : "—")));
@@ -177,6 +187,7 @@
     lines.push("", "LO QUE HA FUNCIONADO", ...parts.funciono.map((t) => "- " + t.replace(/\*\*/g, "")));
     lines.push("", "MEJORAS", ...parts.corregir.map((t) => "- " + t.replace(/\*\*/g, "")));
     lines.push("", "PRÓXIMOS PASOS", ...parts.proximos.map((t) => "- " + t.replace(/\*\*/g, "")));
+    if (parts.panelUrl) lines.push("", "Panel completo: " + parts.panelUrl);
     return lines.join("\n");
   }
 
@@ -191,6 +202,7 @@
       heading: (ctx.client + " · " + monthName(key)).toUpperCase(),
       compare: compareLine(ctx, key),
       bbdd: bbddLines(ctx, key),
+      panelUrl: safePanelUrl(ctx.panelUrl),
       headline: headline(ctx, month, rows), rows,
       resumen: String(a.resumen || "").replace(/\*\*/g, ""),
       funciono: takeList(a.funciono), corregir: takeList(a.corregir), proximos: proposalLines(a.propuestas)
@@ -207,6 +219,7 @@
       section("3", "Flujos más destacados", flowsHtml(ctx, month)) +
       section("4", "Resumen del mes", '<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:' + COLOR.texto + ';">' + richInline(parts.resumen) + "</p>" + cols) +
       section("5", "Próximos pasos", bulletList(parts.proximos)) +
+      panelLinkHtml(parts.panelUrl) +
       '<tr><td style="padding:24px 28px;"><p style="margin:0;font-size:12px;color:' + COLOR.apagado + ';">Campañas B2B excluidas. Datos del panel de email de ' + esc(ctx.client) + ".</p></td></tr>" +
       "</table></td></tr></table>";
     return { subject: parts.title, html, text: plainText(parts) };
