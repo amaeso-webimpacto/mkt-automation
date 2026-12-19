@@ -5,6 +5,10 @@ description: Crea mapas de flujo de usuario (user flows) de una tienda online o 
 
 # Mapas de flujo de usuario
 
+| Versión | Fecha | Creadora | Contacto |
+|---|---|---|---|
+| 1.0.0 | 19/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
+
 Una conversación = un cliente. No mezclar flujos ni datos de otros clientes.
 
 ## Antes de empezar

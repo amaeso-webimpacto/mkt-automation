@@ -5,6 +5,10 @@ description: Auditoría UX de una tienda online (Shopify, Magento, PrestaShop o 
 
 # Auditoría UX de ecommerce
 
+| Versión | Fecha | Creadora | Contacto |
+|---|---|---|---|
+| 1.0.0 | 19/12/2026 | Ana I. Maeso | amaeso@webimpacto.es |
+
 Una conversación = un cliente. Si aparece otro cliente, avisar y pedir conversación nueva.
 
 ## Antes de empezar
@@ -17,6 +21,7 @@ Una conversación = un cliente. Si aparece otro cliente, avisar y pedir conversa
 
 1. Navegar la URL en vivo con el navegador disponible (ver las skills `anthropic-skills:built-in-browser` o `anthropic-skills:chrome-browser`), en dos viewports: móvil (390 px de ancho) y escritorio (1440 px). Capturar pantalla de cada área.
 2. Recorrer el embudo real: home → listado → ficha → añadir al carrito → carrito → checkout (**hasta el paso de pago, sin completar ningún pedido ni introducir datos de pago**). No registrarse ni enviar formularios con datos reales; si hace falta probar, usar datos sintéticos y solo en staging.
+   Notas prácticas: rechazar las cookies no esenciales en el banner antes de seguir (el banner tapa la primera pantalla en móvil y hay que anotarlo); coger el producto de la parrilla del listado, no de módulos de cabecera o recomendaciones; elegir talla o variante antes de añadir al carrito, porque sin ella la tienda no añade y el carrito queda vacío; cuando el carrito está vacío, el checkout redirige a la home y eso no es un fallo.
 3. Evaluar cada área con la lista de `references/areas-y-heuristicas.md`: heurísticas de Nielsen, comprobaciones propias de ecommerce y accesibilidad (contraste, foco visible, teclado, etiquetas de formulario, alt, jerarquía de encabezados).
 4. Puntuar cada área de 0 a 5 con el criterio de la referencia y justificar con evidencia (captura y URL), no con opinión.
 5. Separar siempre **verificado** (visto en la web) de **supuesto** (hipótesis que requiere analítica, test A/B o investigación). No afirmar causas de conversión sin datos.
